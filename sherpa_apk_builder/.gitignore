@@ -1,0 +1,19 @@
+# Extracted files from APK
+extracted/
+
+# Generated APKs
+apks/
+
+# Old scripts
+old-scripts/
+
+# macOS system files
+.DS_Store
+
+# Temporary files
+*.bak
+*.new
+*.tmp
+
+# Build artifacts
+*.apk 
