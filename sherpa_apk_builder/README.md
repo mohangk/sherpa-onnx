@@ -56,7 +56,7 @@ Script for setting up the Android build environment.
 
 ### download-prebuilt-apk.sh
 
-Script for downloading pre-built APKs.
+Script for downloading pre-built APKs and extracting necessary files.
 
 ## Directory Structure
 
@@ -66,11 +66,14 @@ sherpa_apk_builder/
 ├── build.sh               # Main entry point script
 ├── build-model.sh         # Core build script
 ├── download-prebuilt-apk.sh  # Script to download pre-built APKs
+├── extracted/             # Extracted files from APKs
+│   ├── assets/            # Model files
+│   └── lib/               # Native libraries
 ├── README.md              # This documentation
 └── setup-android-env.sh   # Script to set up the Android environment
 ```
 
-The build process uses model files from `../build-apk-test/extracted/assets/` directory.
+**Note:** The `extracted` directory is created by the `download-prebuilt-apk.sh` script and contains the model files and libraries needed for building the APK.
 
 ## Build Process
 
@@ -87,7 +90,7 @@ The build process consists of the following steps:
 - Android SDK installed and configured
 - Gradle
 - Bash shell
-- Model files in the `../build-apk-test/extracted/assets/` directory
+- Model files in the `extracted/assets/` directory (created by running `download-prebuilt-apk.sh`)
 
 ## Troubleshooting
 

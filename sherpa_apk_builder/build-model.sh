@@ -19,7 +19,7 @@ MAIN_ACTIVITY="${ANDROID_DIR}/app/src/main/java/com/k2fsa/sherpa/onnx/MainActivi
 GRADLE_PROPERTIES="${ANDROID_DIR}/gradle.properties"
 OUTPUT_DIR="${SCRIPT_DIR}/apks"
 GRADLE_MEMORY="4096m"
-EXTRACTED_DIR="${SCRIPT_DIR}/../build-apk-test/extracted"
+EXTRACTED_DIR="${SCRIPT_DIR}/extracted"
 
 # Default values
 DEFAULT_MODEL_DIR="vits-piper-en_US-norman-medium"

@@ -7,7 +7,7 @@ set -e
 # Get the directory where this script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-BUILD_DIR="${WORKSPACE_DIR}/build-apk-test"
+BUILD_DIR="${SCRIPT_DIR}"
 ANDROID_DIR="${WORKSPACE_DIR}/android/SherpaOnnxTts"
 
 log() {
