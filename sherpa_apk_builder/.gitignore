@@ -4,9 +4,6 @@ extracted/
 # Generated APKs
 apks/
 
-# Old scripts
-old-scripts/
-
 # macOS system files
 .DS_Store
 

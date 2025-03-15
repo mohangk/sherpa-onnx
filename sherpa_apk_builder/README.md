@@ -66,7 +66,6 @@ sherpa_apk_builder/
 ├── build.sh               # Main entry point script
 ├── build-model.sh         # Core build script
 ├── download-prebuilt-apk.sh  # Script to download pre-built APKs
-├── old-scripts/           # Directory for deprecated scripts
 ├── README.md              # This documentation
 └── setup-android-env.sh   # Script to set up the Android environment
 ```
