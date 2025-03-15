@@ -1,106 +1,211 @@
 # Sherpa ONNX TTS APK Builder
 
-This directory contains scripts to build custom APKs for the Sherpa ONNX TTS Android application.
+This directory contains scripts to build custom APKs for the Sherpa ONNX Text-to-Speech (TTS) demo app with different TTS models.
 
-## Quick Start
+## Overview
 
-To build the APK with default settings:
+The Sherpa ONNX TTS APK Builder provides a streamlined way to:
 
-```bash
-./build.sh
-```
+1. Download pre-trained TTS models from the Sherpa ONNX GitHub releases
+2. Extract native libraries from pre-built APKs
+3. Build custom APKs with these models
+4. Test different TTS voices on Android devices
 
-To build with custom settings:
+## Prerequisites
 
-```bash
-./build.sh -m your-model-dir -f your-model-file.onnx -o your-output.apk
-```
-
-## Available Scripts
-
-### build.sh
-
-The main entry point script with a user-friendly command-line interface.
-
-```bash
-# Usage
-./build.sh [options]
-
-# Options
-  -m, --model DIR       Model directory (default: vits-piper-en_US-norman-medium)
-  -f, --file NAME       Model file name (default: en_US-norman-medium.onnx)
-  -o, --output NAME     Output APK name (default: sherpa-onnx-tts-custom.apk)
-  -h, --help            Show this help message
-
-# Examples
-./build.sh                                  # Build with default settings
-./build.sh -m my-model -f model.onnx -o my-app.apk  # Build with custom settings
-```
-
-### build-model.sh
-
-The core build script that handles the actual build process. This script is called by `build.sh` but can also be used directly.
-
-```bash
-# Usage
-./build-model.sh [model_dir] [model_name] [output_name]
-
-# Examples
-./build-model.sh                                                # Default settings
-./build-model.sh vits-piper-en_US-norman-medium en_US-norman-medium.onnx norman-tts.apk  # Custom settings
-```
-
-### setup-android-env.sh
-
-Script for setting up the Android build environment.
-
-### download-prebuilt-apk.sh
-
-Script for downloading pre-built APKs and extracting necessary files.
+- Bash shell environment
+- Android SDK and NDK installed
+- Gradle for building Android projects
+- curl for downloading models and APKs
+- Internet connection for downloading resources
+- unzip for extracting APKs
 
 ## Directory Structure
 
 ```
 sherpa_apk_builder/
-├── apks/                  # Directory for generated APKs
-├── build.sh               # Main entry point script
-├── build-model.sh         # Core build script
-├── download-prebuilt-apk.sh  # Script to download pre-built APKs
-├── extracted/             # Extracted files from APKs
-│   ├── assets/            # Model files
-│   └── lib/               # Native libraries
-├── README.md              # This documentation
-└── setup-android-env.sh   # Script to set up the Android environment
+├── README.md                 # This documentation
+├── build.sh                  # Main build script
+├── check-apk.sh              # Script to check APK contents
+├── download-model.sh         # Script to download and extract models
+├── download-prebuilt-apk.sh  # Script to download pre-built APKs for native libraries
+├── setup-android-env.sh      # Script to set up the Android environment
+├── extracted/                # Directory for extracted files
+│   ├── assets/               # Model assets directory
+│   │   └── model-name/       # Model-specific directory
+│   └── lib/                  # Native libraries directory
+├── pretrained-models/        # Directory for downloaded model archives
+└── apks/                     # Output directory for built APKs
 ```
 
-**Note:** The `extracted` directory is created by the `download-prebuilt-apk.sh` script and contains the model files and libraries needed for building the APK.
+## Available Models
 
-## Build Process
+Some of the available models include:
 
-The build process consists of the following steps:
+- `kokoro-en-v0_19` - English voice model (default)
+- `vits-piper-en_US-norman-medium` - English voice model (Norman voice)
+- `vits-zh-aishell3` - Chinese voice model
 
-1. **Configuration**: The script configures the app by modifying the `MainActivity.kt` file to use the specified model.
-2. **Gradle Setup**: Configures Gradle with appropriate memory settings.
-3. **Build**: Runs the Gradle build to create the APK.
-4. **Packaging**: Copies the APK to the `apks` directory with the specified name.
-5. **Cleanup**: Restores original files to their initial state.
+For a complete list of available models, check the [Sherpa ONNX TTS Models](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) release page.
 
-## Requirements
+## Usage
 
-- Android SDK installed and configured
-- Gradle
-- Bash shell
-- Model files in the `extracted/assets/` directory (created by running `download-prebuilt-apk.sh`)
+### Complete Workflow
+
+The complete workflow for building a custom APK is:
+
+1. Download a pre-built APK to extract native libraries using `download-prebuilt-apk.sh`
+2. Download a TTS model using `download-model.sh`
+3. Build the APK with the downloaded model using `build.sh`
+4. Optionally check the APK contents using `check-apk.sh`
+
+### Downloading Pre-built APK for Native Libraries
+
+Before building a custom APK, you need to extract the native libraries from a pre-built APK:
+
+```bash
+./download-prebuilt-apk.sh [-m MODEL_NAME] [-l]
+```
+
+Options:
+- `-m, --model NAME` - Model name of the pre-built APK to download (default: vits-piper-en_US-norman-medium)
+- `-l, --list` - List available models
+- `-h, --help` - Show help message
+
+Examples:
+```bash
+# Download default pre-built APK and extract libraries
+./download-prebuilt-apk.sh
+
+# List available pre-built APKs
+./download-prebuilt-apk.sh -l
+
+# Download a specific pre-built APK
+./download-prebuilt-apk.sh -m vits-piper-en_US-amy-medium
+```
+
+### Downloading a Model
+
+To download a TTS model:
+
+```bash
+./download-model.sh -m MODEL_NAME [-o OUTPUT_DIR] [-c]
+```
+
+Options:
+- `-m, --model NAME` - Model name to download (default: kokoro-en-v0_19)
+- `-o, --output DIR` - Output directory (default: extracted/assets)
+- `-c, --copy` - Copy model files to Android project assets directory
+- `-h, --help` - Show help message
+
+Examples:
+```bash
+# Download default model (kokoro-en-v0_19)
+./download-model.sh
+
+# Download Chinese voice model
+./download-model.sh -m vits-zh-aishell3
+
+# Download and copy to Android project
+./download-model.sh -m kokoro-en-v0_19 -c
+```
+
+### Building an APK
+
+To build an APK with a specific model:
+
+```bash
+./build.sh -m MODEL_NAME [-f MODEL_FILE] [-o OUTPUT_APK] [-y]
+```
+
+Options:
+- `-m, --model NAME` - Model name to use (default: kokoro-en-v0_19)
+- `-f, --file NAME` - Model file name (default: model.onnx)
+- `-o, --output NAME` - Output APK name (default: sherpa-onnx-tts-demo.apk)
+- `-y, --yes` - Skip confirmation prompts
+- `-h, --help` - Show help message
+
+Examples:
+```bash
+# Build with default model (kokoro-en-v0_19)
+./build.sh
+
+# Build with Norman voice model
+./build.sh -m vits-piper-en_US-norman-medium -o norman.apk
+
+# Build with Kokoro model and custom output name
+./build.sh -m kokoro-en-v0_19 -f model.onnx -o kokoro.apk
+```
+
+### Checking APK Contents
+
+To check the contents of a built APK:
+
+```bash
+./check-apk.sh -a APK_FILE [-m MODEL_NAME]
+```
+
+Options:
+- `-a, --apk FILE` - APK file to check (required)
+- `-m, --model NAME` - Model name to check for (optional)
+- `-h, --help` - Show help message
+
+Examples:
+```bash
+# Check an APK file
+./check-apk.sh -a apks/sherpa-onnx-tts-demo.apk
+
+# Check an APK file for a specific model
+./check-apk.sh -a apks/kokoro.apk -m kokoro-en-v0_19
+```
+
+## Complete Workflow Example
+
+To build a custom APK from scratch:
+
+```bash
+# 1. Download a pre-built APK to extract native libraries
+./download-prebuilt-apk.sh
+
+# 2. Download the model
+./download-model.sh -m kokoro-en-v0_19 -c
+
+# 3. Build the APK
+./build.sh -m kokoro-en-v0_19 -o kokoro.apk
+
+# 4. Check the APK contents
+./check-apk.sh -a apks/kokoro.apk -m kokoro-en-v0_19
+```
 
 ## Troubleshooting
 
-If you encounter build issues:
+### Native Libraries Not Found
 
-1. Check that the model files exist in the correct location
-2. Ensure you have sufficient memory for the Gradle build
-3. Check the Android SDK path in the project
-4. Look for error messages in the build output
+If you encounter errors about missing native libraries, make sure you've run the `download-prebuilt-apk.sh` script first to extract the necessary libraries.
 
-## Output
+### Model Not Found
 
-The built APKs will be placed in the `apks` directory with the specified name. 
+If you see an error like "Model directory not found", make sure you've downloaded the model first:
+
+```bash
+./download-model.sh -m MODEL_NAME
+```
+
+### Build Fails
+
+If the build fails, check:
+1. Android SDK and NDK are properly installed
+2. The model files are correctly extracted
+3. The model file name is correct (use `-f` option if different from default)
+4. Native libraries are properly extracted from a pre-built APK
+
+### APK Contains Wrong Model
+
+If the APK contains the wrong model or no model at all:
+1. Use the `check-apk.sh` script to verify the APK contents
+2. Make sure the model was correctly copied to the Android project
+3. Try rebuilding with the `-y` option to skip confirmations
+
+## License
+
+This project is licensed under the same license as the Sherpa ONNX project. 
