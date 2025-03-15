@@ -4,6 +4,9 @@ extracted/
 # Generated APKs
 apks/
 
+# Downloaded model files
+pretrained-models/
+
 # macOS system files
 .DS_Store
 
