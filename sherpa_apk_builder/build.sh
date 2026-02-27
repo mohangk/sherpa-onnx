@@ -135,27 +135,26 @@ fi
 
 # Copy model files to Android project if not already there
 ANDROID_ASSETS_DIR="${ANDROID_DIR}/app/src/main/assets/${MODEL_NAME}"
-if [ ! -d "${ANDROID_ASSETS_DIR}" ]; then
-  log "Copying model files to Android project..."
-  mkdir -p "${ANDROID_ASSETS_DIR}"
-  cp -r "${MODEL_DIR}"/* "${ANDROID_ASSETS_DIR}/"
-  success "Model files copied to Android project!"
-else
-  log "Model files already exist in Android project, checking if they need to be updated..."
-  
-  # Check if the model file is different
-  if ! cmp -s "${MODEL_DIR}/${MODEL_FILE}" "${ANDROID_ASSETS_DIR}/${MODEL_FILE}"; then
-    log "Model file has changed, updating..."
-    cp -r "${MODEL_DIR}"/* "${ANDROID_ASSETS_DIR}/"
-    success "Model files updated in Android project!"
-  else
-    log "Model files are up to date."
+ASSETS_DIR="${ANDROID_DIR}/app/src/main/assets"
+
+# Clean up the assets directory - remove all model directories except dexopt
+log "Cleaning up assets directory..."
+for dir in "${ASSETS_DIR}"/*; do
+  if [ -d "$dir" ] && [ "$(basename "$dir")" != "dexopt" ]; then
+    log "Removing $(basename "$dir") from assets directory..."
+    rm -rf "$dir"
   fi
-fi
+done
+
+# Now copy the model files
+log "Copying model files to Android project..."
+mkdir -p "${ANDROID_ASSETS_DIR}"
+cp -r "${MODEL_DIR}"/* "${ANDROID_ASSETS_DIR}/"
+success "Model files copied to Android project!"
 
 # Update MainActivity.kt with the model configuration
 log "Updating MainActivity.kt with model configuration..."
-MAIN_ACTIVITY="${ANDROID_DIR}/app/src/main/java/com/k2fsa/sherpa/onnx/tts/MainActivity.kt"
+MAIN_ACTIVITY="${ANDROID_DIR}/app/src/main/java/com/k2fsa/sherpa/onnx/MainActivity.kt"
 
 # Backup the original file
 cp "${MAIN_ACTIVITY}" "${MAIN_ACTIVITY}.bak"
